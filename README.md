@@ -33,7 +33,7 @@ Needs macOS 14 or later and Apple's Command Line Tools.
 
 ```bash
 xcode-select --install          # skip if already installed
-git clone <REPO_URL> ~/dev/sticky-tasks
+git clone https://github.com/idancohen0106/sticky-tasks.git ~/dev/sticky-tasks
 ~/dev/sticky-tasks/build.sh
 open ~/Applications/"Sticky Tasks.app"
 ```

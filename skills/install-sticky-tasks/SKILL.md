@@ -16,7 +16,7 @@ does not block it as an unsigned download. Takes about 2 minutes.
    opens (it takes a few minutes), and wait for them to say it finished before going on.
 3. **Get the code.**
    - If `~/dev/sticky-tasks/.git` exists: `git -C ~/dev/sticky-tasks pull --ff-only`
-   - Otherwise: `git clone <REPO_URL> ~/dev/sticky-tasks`
+   - Otherwise: `git clone https://github.com/idancohen0106/sticky-tasks.git ~/dev/sticky-tasks`
 4. **Build and install.** Run `~/dev/sticky-tasks/build.sh` (allow up to 5 minutes the first time).
    It ends with `Installed: ~/Applications/Sticky Tasks.app`. If it fails, show the last lines of the
    output; the most common cause is missing Command Line Tools (step 2).
