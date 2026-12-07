@@ -5,6 +5,7 @@ enum Tab: String { case lists, agents, routines }
 struct ContentView: View {
     @EnvironmentObject var tasks: TaskStore
     @EnvironmentObject var agents: AgentsStore
+    @EnvironmentObject var routines: RoutinesStore
     @AppStorage("tab") private var tab: Tab = .lists
 
     var body: some View {
@@ -33,7 +34,9 @@ struct ContentView: View {
         HStack(spacing: 6) {
             tabButton(.lists, "Lists", badge: nil, key: "1", p)
             tabButton(.agents, "Agents", badge: agents.waitingCount, key: "2", p)
-            tabButton(.routines, "Routines", badge: nil, key: "3", p)
+            tabButton(.routines, "Routines", badge: routines.attention.count, key: "3", p,
+                      color: routines.attention.contains(where: \.needsYou) ? RunStyle.needs : RunStyle.look,
+                      help: "routine run(s) that need you")
             Spacer(minLength: 4)
 
             Menu {
@@ -79,7 +82,8 @@ struct ContentView: View {
         }
     }
 
-    private func tabButton(_ value: Tab, _ title: String, badge: Int?, key: KeyEquivalent, _ p: Palette) -> some View {
+    private func tabButton(_ value: Tab, _ title: String, badge: Int?, key: KeyEquivalent, _ p: Palette,
+                           color: Color = AgentStatus.waiting.color, help: String = "chat(s) waiting for you") -> some View {
         let selected = tab == value
         return Button {
             tab = value
@@ -91,8 +95,8 @@ struct ContentView: View {
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 5).padding(.vertical, 1)
-                        .background(Capsule().fill(AgentStatus.waiting.color))
-                        .help("\(badge) chat(s) waiting for you")
+                        .background(Capsule().fill(color))
+                        .help("\(badge) \(help)")
                 }
             }
             .padding(.horizontal, 9).padding(.vertical, 3)

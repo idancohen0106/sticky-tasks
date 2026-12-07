@@ -18,6 +18,9 @@ A small, always-on-top Mac window for your to-do lists and your Claude chats.
     and new chats whose title or first message match are filed automatically, but only when
     exactly one group matches.
 - **Routines:** your Claude routines (scheduled tasks), with a button that opens each one in Claude.
+  - On top, the runs from the last 14 days that Claude flagged: red when a run needs you, orange when
+    it's worth a look, with its links. **Open in Claude** jumps to the run's chat; **Got it** hides it
+    (find it again under *Handled*). The tab badge counts the runs still waiting on you.
 - **Looks:** the palette button switches between a native macOS look, a dark graphite look, and sticky-note colors.
   The pin keeps the window on top.
 

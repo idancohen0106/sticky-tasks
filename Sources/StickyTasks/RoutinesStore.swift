@@ -21,7 +21,13 @@ struct Routine: Identifiable, Hashable {
 @MainActor
 final class RoutinesStore: ObservableObject {
     @Published private(set) var routines: [Routine] = []
+    /// Flagged runs from the last 14 days, handled or not.
+    @Published private(set) var flaggedRuns: [RoutineRun] = []
+    /// Runs you marked as handled ("Got it"), by session id.
+    @Published private(set) var handled: [String: Date] = Storage.load([String: Date].self, from: "routine_handled.json") ?? [:]
     private var timer: Timer?
+    private let runReader = RunReader()
+    private var loadingRuns = false
 
     init() {
         refresh()
@@ -37,10 +43,45 @@ final class RoutinesStore: ObservableObject {
         if let url = routine.openURL { NSWorkspace.shared.open(url) }
     }
 
+    /// Runs that still need you: flagged and not marked as handled.
+    var attention: [RoutineRun] { flaggedRuns.filter { handled[$0.id] == nil } }
+    var handledRuns: [RoutineRun] { flaggedRuns.filter { handled[$0.id] != nil } }
+
+    func open(_ run: RoutineRun) {
+        if let url = run.openURL { NSWorkspace.shared.open(url) }
+    }
+
+    func markHandled(_ run: RoutineRun) {
+        handled[run.id] = Date()
+        saveHandled()
+    }
+
+    func markNotHandled(_ run: RoutineRun) {
+        handled[run.id] = nil
+        saveHandled()
+    }
+
+    private func saveHandled() {
+        // Forget marks older than the 14-day window: those runs are no longer listed.
+        let cutoff = Date().addingTimeInterval(-RunReader.window - 86400)
+        handled = handled.filter { $0.value > cutoff }
+        Storage.save(handled, to: "routine_handled.json")
+    }
+
     func refresh() {
         Task.detached(priority: .utility) {
             let loaded = RoutineReader.load()
             await MainActor.run { if loaded != self.routines { self.routines = loaded } }
+        }
+        guard !loadingRuns else { return }
+        loadingRuns = true
+        let reader = runReader
+        Task.detached(priority: .utility) {
+            let runs = reader.load()
+            await MainActor.run {
+                if runs != self.flaggedRuns { self.flaggedRuns = runs }
+                self.loadingRuns = false
+            }
         }
     }
 }
