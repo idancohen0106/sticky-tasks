@@ -158,6 +158,7 @@ struct ListsView: View {
 struct ItemRow: View {
     @EnvironmentObject var tasks: TaskStore
     @Environment(\.palette) private var p
+    @EnvironmentObject var undo: UndoCenter
     let item: TaskItem
     @State private var hovering = false
     @State private var editing = false
@@ -166,7 +167,7 @@ struct ItemRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Button {
-                withAnimation(.easeOut(duration: 0.15)) { tasks.toggle(item.id) }
+                toggleDone()
             } label: {
                 Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 14))
@@ -215,8 +216,18 @@ struct ItemRow: View {
         .onHover { hovering = $0 }
         .contextMenu {
             Button("Edit") { editing = true }
-            Button(item.done ? "Mark as not done" : "Mark as done") { tasks.toggle(item.id) }
+            Button(item.done ? "Mark as not done" : "Mark as done") { toggleDone() }
             Button("Delete", role: .destructive) { tasks.deleteItem(item.id) }
+        }
+    }
+
+    /// Checks the task off (with an undo bar) or back on.
+    private func toggleDone() {
+        let id = item.id
+        let marking = !item.done
+        withAnimation(.easeOut(duration: 0.15)) { tasks.setDone(id, marking) }
+        if marking {
+            undo.push("Done: \(item.text)") { [tasks] in tasks.setDone(id, false) }
         }
     }
 

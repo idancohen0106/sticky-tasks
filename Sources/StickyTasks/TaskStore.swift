@@ -89,6 +89,16 @@ final class TaskStore: ObservableObject {
         mutateItem(itemID) { $0.done.toggle() }
     }
 
+    /// Sets done on an item in any list (undo may run after you switched lists).
+    func setDone(_ itemID: UUID, _ done: Bool) {
+        for l in data.lists.indices {
+            if let i = data.lists[l].items.firstIndex(where: { $0.id == itemID }) {
+                data.lists[l].items[i].done = done
+                return
+            }
+        }
+    }
+
     func deleteItem(_ itemID: UUID) {
         guard let l = selectedIndex else { return }
         data.lists[l].items.removeAll { $0.id == itemID }

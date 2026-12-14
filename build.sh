@@ -18,19 +18,24 @@ for dir in /Library/Developer/CommandLineTools/SDKs /Applications/Xcode.app/Cont
 done
 
 SDK=""
+FIRST_LOG=""
 for candidate in "${CANDIDATES[@]}"; do
     [ -n "$candidate" ] && [ -d "$candidate" ] || continue
+    # The app targets macOS 14, so older SDKs cannot build it.
+    version=$(basename "$candidate" | sed -nE 's/^MacOSX([0-9]+).*/\1/p')
+    [ -n "$version" ] && [ "$version" -lt 14 ] && continue
     echo "Compiling with $(basename "$candidate")…"
     if swiftc -O -parse-as-library -target "$ARCH-apple-macosx14.0" -sdk "$candidate" \
         Sources/StickyTasks/*.swift -o .build/StickyTasks 2>.build/compile.log; then
         SDK=$candidate
         break
     fi
+    [ -z "$FIRST_LOG" ] && FIRST_LOG=$(grep -E "error:" .build/compile.log | head -10)
     echo "  that SDK did not work, trying the next one"
 done
 if [ -z "$SDK" ]; then
-    echo "Build failed with every installed SDK. Last error:" >&2
-    tail -20 .build/compile.log >&2
+    echo "Build failed with every installed SDK. First error:" >&2
+    echo "${FIRST_LOG:-$(tail -20 .build/compile.log)}" >&2
     echo "Install the Command Line Tools with: xcode-select --install" >&2
     exit 1
 fi

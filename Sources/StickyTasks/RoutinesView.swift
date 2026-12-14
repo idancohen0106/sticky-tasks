@@ -113,6 +113,7 @@ struct SectionLabel: View {
 /// One flagged run: what Claude asks of you, its links, and buttons to open it or mark it handled.
 struct RunCard: View {
     @EnvironmentObject var routines: RoutinesStore
+    @EnvironmentObject var undo: UndoCenter
     let run: RoutineRun
     var isHandled = false
     @Environment(\.palette) private var p
@@ -168,6 +169,7 @@ struct RunCard: View {
                 } else {
                     Button {
                         withAnimation { routines.markHandled(run) }
+                        undo.push("Handled: \(run.headline)") { [routines, run] in routines.markNotHandled(run) }
                     } label: {
                         Text("Got it")
                             .font(.system(size: 11.5, weight: .semibold))

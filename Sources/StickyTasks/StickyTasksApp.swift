@@ -7,6 +7,7 @@ struct StickyTasksApp: App {
     @StateObject private var tasks = TaskStore()
     @StateObject private var agents = AgentsStore()
     @StateObject private var routines = RoutinesStore()
+    @StateObject private var undo = UndoCenter()
 
     var body: some Scene {
         WindowGroup("Sticky Tasks", id: "main") {
@@ -14,6 +15,7 @@ struct StickyTasksApp: App {
                 .environmentObject(tasks)
                 .environmentObject(agents)
                 .environmentObject(routines)
+                .environmentObject(undo)
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 320, height: 460)

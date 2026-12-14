@@ -322,6 +322,7 @@ struct GroupChip: View {
 
 struct AgentCard: View {
     @EnvironmentObject var agents: AgentsStore
+    @EnvironmentObject var undo: UndoCenter
     let agent: AgentRecord
     @Environment(\.palette) private var p
     @State private var hovering = false
@@ -369,7 +370,7 @@ struct AgentCard: View {
             }
 
             Button {
-                withAnimation(.easeOut(duration: 0.2)) { agents.setDone(agent.id, !agent.done) }
+                toggleDone()
             } label: {
                 Image(systemName: agent.done ? "arrow.uturn.backward.circle" : "checkmark.circle")
                     .font(.system(size: 18))
@@ -394,7 +395,7 @@ struct AgentCard: View {
             if let url = agent.openURL {
                 Button("Open in Claude") { NSWorkspace.shared.open(url) }
             }
-            Button(agent.done ? "Move back to open" : "Mark as done") { agents.setDone(agent.id, !agent.done) }
+            Button(agent.done ? "Move back to open" : "Mark as done") { toggleDone() }
             if canChangeStatus {
                 Menu("Status") { statusItems }
             }
@@ -415,6 +416,16 @@ struct AgentCard: View {
 }
 
 extension AgentCard {
+    /// Marks the chat done (with an undo bar) or moves it back to open.
+    func toggleDone() {
+        let id = agent.id
+        let marking = !agent.done
+        withAnimation(.easeOut(duration: 0.2)) { agents.setDone(id, marking) }
+        if marking {
+            undo.push("Done: \(agent.name)") { [agents] in agents.setDone(id, false) }
+        }
+    }
+
     /// Only idle chats (waiting, parked, or waiting on someone else) can change status by hand.
     var canChangeStatus: Bool {
         !agent.done && [.waiting, .parked, .others].contains(agent.shownStatus)

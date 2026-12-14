@@ -5,6 +5,7 @@ enum Tab: String { case lists, agents, routines }
 struct ContentView: View {
     @EnvironmentObject var tasks: TaskStore
     @EnvironmentObject var agents: AgentsStore
+    @EnvironmentObject var undo: UndoCenter
     @EnvironmentObject var routines: RoutinesStore
     @AppStorage("tab") private var tab: Tab = .lists
 
@@ -23,6 +24,13 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(minWidth: 280, minHeight: 240)
+        .overlay(alignment: .bottom) {
+            UndoBar().padding(.bottom, tab == .lists ? 44 : 10)
+        }
+        .onAppear {
+            // Debug: STICKY_DEMO_UNDO shows the undo bar so snapshots can check it.
+            if let text = ProcessInfo.processInfo.environment["STICKY_DEMO_UNDO"] { undo.push(text) {} }
+        }
         .background(ThemeBackground(palette: p).ignoresSafeArea())
         .background(WindowConfigurator(pinned: tasks.data.pinned))
         .environment(\.palette, p)
